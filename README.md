@@ -2,21 +2,17 @@
 
 基于 PreActResNet-18 与 CIFAR-10 数据集，复现 PGD-AT、Standard AWP、$\text{RAT}_{\text{WP}}$ 及等预算均匀 AWP 基线，并实现基于层间梯度敏感度的自适应对抗权重扰动方法。
 
-## 环境配置
+## 环境与数据
+
+在仓库根目录执行以下命令。已在 Linux、Python 3.11、PyTorch 2.5.1 + CUDA 11.8 上验证。安装需要 Git，AutoAttack 使用官方仓库的固定版本。
 
 ```bash
-pip install -r requirements.txt
-# 若环境中尚未安装 AutoAttack：
-pip install git+[https://github.com/fra31/auto-attack.git](https://github.com/fra31/auto-attack.git)
+python -m pip install -r requirements.txt
+python -c "from torchvision.datasets import CIFAR10; CIFAR10(root='data', train=True, download=True)"
+python -m unittest discover -s tests -v
 ```
 
-## 数据集物理隔离划分
-
-固定划分索引保存在 `splits/cifar10_split.json`（45,000 训练 / 5,000 验证，按类别分层抽样；官方 10,000 测试集仅在 `eval.py` 中加载）：
-
-```bash
-python scripts/make_split.py --data-dir ./data --output ./splits/cifar10_split.json --seed 42
-```
+所有方法共用已提交的 `splits/cifar10_split.json`。CIFAR-10 官方训练集按类别分为 45,000 张训练图和 5,000 张验证图，每类各 4,500 张和 500 张。训练期间只使用这两部分，10,000 张官方测试图由 `eval.py` 在最终评测时加载。复现实验时保留已有划分。
 
 ## 训练与评测
 
@@ -32,11 +28,22 @@ CUDA_VISIBLE_DEVICES=0 python main.py --method rat_wp --seed 0 --epochs 200
 CUDA_VISIBLE_DEVICES=0 python eval.py --exp-dir outputs/rat_wp_seed0 --batch-size 512
 ```
 
-一键批量复现：
+批量复现四种基线时，省略 `METHODS` 即可。
 
 ```bash
 GPU=0 SEEDS="0 1 2" bash run.sh
 ```
+
+### 自适应 AWP
+
+独立的两轮冒烟测试与三种子主实验使用不同目录，避免复用调试检查点。
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python main.py --method adaptive_awp --seed 0 --epochs 2 --exp-name smoke_adaptive
+GPU=0 METHODS="adaptive_awp" SEEDS="0 1 2" EPOCHS=200 bash run.sh
+```
+
+[算法、消融参数、预算检查与评测口径](docs/adaptive-awp.md)
 
 ## 关键输出文件
 

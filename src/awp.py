@@ -6,7 +6,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .utils import STAGE_NAMES
+from .utils import STAGE_NAMES, compute_stage_norms
 
 EPS = 1e-20
 
@@ -125,13 +125,11 @@ class AdvWeightPerturb:
 
 
 class AdaptiveAWP(AdvWeightPerturb):
-    """
-    预留给组长（谢志康）实现分层梯度敏感度自适应 AWP 的接口子类。
-    只需重写 _compute_stage_gammas_after_backward(self, epoch)：
-      1. 在 torch.no_grad() 下读取 self.proxy 中 layer1~layer4 的卷积权重与梯度范数；
-      2. 计算范数比 s_{l,t} 并做指数移动平均 m_{l,t}；
-      3. 在 sum(gamma_l^2) = 2 * self.gamma^2 约束下返回 {'layer1': ..., 'layer4': ...}。
-    """
+    """按代理模型各残差阶段的相对梯度敏感度分配固定的系数平方和。"""
+
+    # 相对均值的倒数对称截断，限制弱信号与异常峰值。截断后再归一化。
+    _MIN_RELATIVE = 1.0 / 3.0
+    _MAX_RELATIVE = 3.0
 
     def __init__(
         self,
@@ -144,9 +142,50 @@ class AdaptiveAWP(AdvWeightPerturb):
         disable_ema: bool = False,
     ):
         super().__init__(model=model, proxy=proxy, proxy_optim=proxy_optim, gamma=gamma, mode="adaptive")
+        if not math.isfinite(gamma) or gamma < 0:
+            raise ValueError("gamma must be finite and non-negative")
+        if not 0.0 <= ema_beta < 1.0:
+            raise ValueError("ema_beta must be in [0, 1)")
+        if start_epoch < 0:
+            raise ValueError("start_epoch must be non-negative")
         self.ema_beta = ema_beta
         self.start_epoch = start_epoch
         self.disable_ema = disable_ema
+        self.ema_scores: Dict[str, float] = {}
 
+    @torch.no_grad()
     def _compute_stage_gammas_after_backward(self, epoch: int) -> Dict[str, float]:
-        raise NotImplementedError("AdaptiveAWP 需由算法负责人补充敏感度评分与动态预算分配逻辑。")
+        """在 proxy.step() 前读取本批梯度，按 L2 预算分配四个系数。"""
+        if epoch < self.start_epoch:
+            return self._init_stage_gammas()
+
+        # 按阶段合并所有可扰动权重，再取范数比。用 proxy 而非主模型的梯度。
+        norms = compute_stage_norms(self.proxy)
+        scores = {
+            stage: norms[f"{stage}_grad_norm"] / (norms[f"{stage}_weight_norm"] + 1e-12)
+            for stage in STAGE_NAMES
+        }
+        if not all(math.isfinite(score) for score in scores.values()):
+            # 不把异常值写入后续批次的 EMA。
+            return self._init_stage_gammas()
+
+        if not self.disable_ema:
+            if self.ema_scores:
+                beta = self.ema_beta
+                scores = {
+                    stage: beta * self.ema_scores[stage] + (1.0 - beta) * score
+                    for stage, score in scores.items()
+                }
+            self.ema_scores = scores
+
+        mean = math.fsum(scores.values()) / len(STAGE_NAMES)
+        if mean == 0.0:
+            return self._init_stage_gammas()
+
+        relative = {
+            stage: min(self._MAX_RELATIVE, max(self._MIN_RELATIVE, score / mean))
+            for stage, score in scores.items()
+        }
+        # 系数向量与 RAT_WP、uniform_awp 等预算，与敏感度的绝对尺度无关。
+        scale = self.gamma * math.sqrt(2.0) / math.hypot(*relative.values())
+        return {stage: scale * value for stage, value in relative.items()}

@@ -1,7 +1,8 @@
+--extra-index-url https://download.pytorch.org/whl/cu118
 torch==2.5.1+cu118
 torchvision==0.20.1+cu118
 numpy==1.26.4
 pandas==2.2.3
 matplotlib==3.8.2
 seaborn==0.13.2
-autoattack==0.1
+autoattack @ git+https://github.com/fra31/auto-attack.git@a39220048b3c9f2cca9a4d3a54604793c68eca7e
