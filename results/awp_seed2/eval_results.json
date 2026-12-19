@@ -1,0 +1,17 @@
+{
+  "exp_name": "awp_seed2",
+  "method": "awp",
+  "seed": 2,
+  "n_examples": 10000,
+  "best_epoch": 191,
+  "best_nat_acc": 82.23,
+  "last_nat_acc": 82.28,
+  "diff_nat_acc": -0.05,
+  "best_pgd20_acc": 54.25,
+  "last_pgd20_acc": 54.38,
+  "diff_pgd20_acc": -0.13,
+  "best_aa_acc": 49.4,
+  "last_aa_acc": 49.43,
+  "diff_aa_acc": -0.03,
+  "eval_time_s": 6663.1
+}

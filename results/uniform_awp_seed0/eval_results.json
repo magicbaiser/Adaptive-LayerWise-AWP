@@ -1,0 +1,17 @@
+{
+  "exp_name": "uniform_awp_seed0",
+  "method": "uniform_awp",
+  "seed": 0,
+  "n_examples": 10000,
+  "best_epoch": 152,
+  "best_nat_acc": 83.56,
+  "last_nat_acc": 84.27,
+  "diff_nat_acc": -0.71,
+  "best_pgd20_acc": 54.25,
+  "last_pgd20_acc": 53.64,
+  "diff_pgd20_acc": 0.61,
+  "best_aa_acc": 49.92,
+  "last_aa_acc": 49.46,
+  "diff_aa_acc": 0.46,
+  "eval_time_s": 6730.3
+}

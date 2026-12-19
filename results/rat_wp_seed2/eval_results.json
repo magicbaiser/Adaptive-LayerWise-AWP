@@ -1,0 +1,17 @@
+{
+  "exp_name": "rat_wp_seed2",
+  "method": "rat_wp",
+  "seed": 2,
+  "n_examples": 10000,
+  "best_epoch": 162,
+  "best_nat_acc": 83.27,
+  "last_nat_acc": 83.56,
+  "diff_nat_acc": -0.29,
+  "best_pgd20_acc": 52.79,
+  "last_pgd20_acc": 51.98,
+  "diff_pgd20_acc": 0.81,
+  "best_aa_acc": 48.31,
+  "last_aa_acc": 47.85,
+  "diff_aa_acc": 0.46,
+  "eval_time_s": 6535.9
+}
