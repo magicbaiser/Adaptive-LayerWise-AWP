@@ -45,13 +45,41 @@ $$
 | 1 | 0.009267 | 0.006742 | 0.005793 | 0.005857 |
 | 2 | 0.008978 | 0.007072 | 0.006061 | 0.005706 |
 
-## 汇总正式实验
+## 三种子主实验结果
 
-`scripts/summarize_main.py` 从一个或多个 `eval_summary.csv` 读取 `<method>_seed0` 至 `<method>_seed2`。下列第一条命令单独汇总自适应方法，第二条命令在四种基线完成后合并全组主实验。
+每个种子训练 200 轮。按 5,000 张验证图上的 PGD-20 选 Best，Last 为第 200 轮。在完整的 10,000 张官方测试图上评测两个检查点。下表的 Natural、PGD-20 和标准 AutoAttack（AA）均按 **Best / Last** 排列，单位为 %。AA 差值为 Best 减 Last，以百分点计。
+
+| 种子 | Best 轮次 | Natural | PGD-20 | AA | AA 差值 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 152 | 83.45 / 84.10 | 54.24 / 53.66 | 49.77 / 49.32 | +0.45 |
+| 1 | 173 | 84.19 / 84.14 | 53.99 / 53.73 | 49.57 / 49.52 | +0.05 |
+| 2 | 172 | 84.17 / 84.22 | 53.96 / 53.52 | 49.77 / 49.62 | +0.15 |
+
+自适应 AWP 的末轮 AA 为 **49.49 ± 0.15%**。以相同种子的均匀 AWP 为参照，三次末轮 AA 变化依次为 −0.14、+0.15、+0.25 个百分点，配对均值和样本标准差为 +0.09 ± 0.20 个百分点。种子间的变化方向不一致，尚不能说明动态方案稳定占优。AA 的 Best − Last 配对差值比均匀分配平均大 0.05 个百分点，当前实验也没有显示出额外的过拟合缓解效果。所有差值均在逐种子计算后再舍入。
+
+### 五种方法的对照
+
+下表按种子 0、1、2 报告均值 ± 样本标准差。先按同一种子计算差值，再统计差值的样本标准差。
+
+| 方法 | Last Natural（%） | Last PGD-20（%） | Last AA（%） | AA 差值（百分点） |
+| --- | ---: | ---: | ---: | ---: |
+| PGD-AT | 84.36 ± 0.17 | 42.85 ± 0.14 | 40.78 ± 0.20 | +6.77 ± 0.18 |
+| 全网络 AWP | 82.24 ± 0.18 | 54.38 ± 0.10 | 49.53 ± 0.10 | +0.02 ± 0.11 |
+| RAT-WP | 83.58 ± 0.10 | 52.50 ± 0.53 | 47.98 ± 0.18 | +0.43 ± 0.04 |
+| 均匀 AWP | 84.23 ± 0.04 | 53.52 ± 0.13 | 49.40 ± 0.05 | +0.16 ± 0.26 |
+| 自适应 AWP | 84.15 ± 0.06 | 53.64 ± 0.11 | 49.49 ± 0.15 | +0.22 ± 0.21 |
+
+[15 组评测明细](../results/eval_summary.csv)沿用上游提交 `24dba62` 的 12 行基线，追加 3 行自适应结果。三个实验目录 [seed 0](../results/adaptive_awp_seed0/)、[seed 1](../results/adaptive_awp_seed1/)、[seed 2](../results/adaptive_awp_seed2/) 分别提供原始配置、逐轮指标、分层统计以及评测 JSON。数据集和模型权重未提交。
+
+训练与评测基于本分支 `0511948` 的自适应算法和原版 `run.sh`、`eval.py`。为与基线协议对齐，评测沿用 AutoAttack 库的默认内部随机种子策略，不能保证重复评测逐位相同。
+
+## 复核正式实验
+
+`scripts/summarize_main.py` 从一个或多个 `eval_summary.csv` 读取 `<method>_seed0` 至 `<method>_seed2`。第一条命令只汇总自适应方法，第二条汇总已归档的全部五种方法。
 
 ```bash
-python scripts/summarize_main.py outputs/eval_summary.csv --methods adaptive_awp
-python scripts/summarize_main.py baselines/eval_summary.csv outputs/eval_summary.csv
+python scripts/summarize_main.py results/eval_summary.csv --methods adaptive_awp
+python scripts/summarize_main.py results/eval_summary.csv
 ```
 
 输出为 CSV。三个种子每种指标各占一行，报告 Best、Last 及其配对差值的均值与样本标准差。脚本过滤另行命名的冒烟与消融，遇到缺失或重复的种子、未使用 10,000 张测试图、跳过 AutoAttack、精度越界或差值不一致时返回错误。

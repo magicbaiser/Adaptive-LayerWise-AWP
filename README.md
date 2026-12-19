@@ -45,6 +45,14 @@ GPU=0 METHODS="adaptive_awp" SEEDS="0 1 2" EPOCHS=200 bash run.sh
 
 [算法、消融参数、预算检查与三种子汇总](docs/adaptive-awp.md)
 
+## 三种子主实验结果
+
+[五种方法的评测表](results/eval_summary.csv)收录每种方法的 3 个种子，共 15 组。每组训练 200 轮，用验证 PGD-20 选模，然后在 10,000 张测试图上评测 Best 和 Last。自适应 AWP 的末轮标准 AutoAttack 准确率为 49.49 ± 0.15%（均值 ± 样本标准差）。[查看分种子结果与等预算对照](docs/adaptive-awp.md#三种子主实验结果)
+
+```bash
+python scripts/summarize_main.py results/eval_summary.csv
+```
+
 ## 关键输出文件
 
 - `outputs/<exp_name>/metrics.csv`：逐轮学习率、训练/验证耗时与精度日志
