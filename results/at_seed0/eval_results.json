@@ -1,0 +1,17 @@
+{
+  "exp_name": "at_seed0",
+  "method": "at",
+  "seed": 0,
+  "n_examples": 10000,
+  "best_epoch": 102,
+  "best_nat_acc": 82.12,
+  "last_nat_acc": 84.53,
+  "diff_nat_acc": -2.41,
+  "best_pgd20_acc": 51.23,
+  "last_pgd20_acc": 42.72,
+  "diff_pgd20_acc": 8.51,
+  "best_aa_acc": 47.23,
+  "last_aa_acc": 40.64,
+  "diff_aa_acc": 6.59,
+  "eval_time_s": 6021.7
+}
