@@ -43,7 +43,7 @@ CUDA_VISIBLE_DEVICES=0 python main.py --method adaptive_awp --seed 0 --epochs 2 
 GPU=0 METHODS="adaptive_awp" SEEDS="0 1 2" EPOCHS=200 bash run.sh
 ```
 
-[算法、消融参数、预算检查与评测口径](docs/adaptive-awp.md)
+[算法、消融参数、预算检查与三种子汇总](docs/adaptive-awp.md)
 
 ## 关键输出文件
 

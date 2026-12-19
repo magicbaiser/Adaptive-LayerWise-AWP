@@ -44,3 +44,16 @@ $$
 | ---: | ---: | ---: | ---: | ---: |
 | 1 | 0.009267 | 0.006742 | 0.005793 | 0.005857 |
 | 2 | 0.008978 | 0.007072 | 0.006061 | 0.005706 |
+
+## 汇总正式实验
+
+`scripts/summarize_main.py` 从一个或多个 `eval_summary.csv` 读取 `<method>_seed0` 至 `<method>_seed2`。下列第一条命令单独汇总自适应方法，第二条命令在四种基线完成后合并全组主实验。
+
+```bash
+python scripts/summarize_main.py outputs/eval_summary.csv --methods adaptive_awp
+python scripts/summarize_main.py baselines/eval_summary.csv outputs/eval_summary.csv
+```
+
+输出为 CSV。三个种子每种指标各占一行，报告 Best、Last 及其配对差值的均值与样本标准差。脚本过滤另行命名的冒烟与消融，遇到缺失或重复的种子、未使用 10,000 张测试图、跳过 AutoAttack、精度越界或差值不一致时返回错误。
+
+若汇总表旁有原始实验目录，脚本还会核对其 `config.json` 中的训练轮数、方法、种子和关键超参数。单独的 CSV 缺少这些训练设置和评测命令，归档时应同时保留配置与运行记录。
