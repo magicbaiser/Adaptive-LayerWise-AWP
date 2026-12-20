@@ -84,7 +84,7 @@ def summarize(runs, methods=METHODS):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("inputs", nargs="*", type=Path, default=[Path("outputs/eval_summary.csv")])
+    parser.add_argument("inputs", nargs="*", type=Path, default=[Path(__file__).resolve().parents[1] / "results/eval_summary.csv"])
     parser.add_argument("--methods", nargs="+", choices=METHODS, default=METHODS)
     args = parser.parse_args()
     methods = tuple(dict.fromkeys(args.methods))

@@ -1,0 +1,3 @@
+epoch,layer1_weight_norm,layer1_grad_norm,layer1_gamma,layer2_weight_norm,layer2_grad_norm,layer2_gamma,layer3_weight_norm,layer3_grad_norm,layer3_gamma,layer4_weight_norm,layer4_grad_norm,layer4_gamma
+1,9.31216,0.105313,0.009267,13.979179,0.123757,0.006742,19.545803,0.15462,0.005793,27.598735,0.223129,0.005857
+2,8.68986,0.09466,0.008978,12.907113,0.113879,0.007072,17.978867,0.139063,0.006061,25.373624,0.184929,0.005706

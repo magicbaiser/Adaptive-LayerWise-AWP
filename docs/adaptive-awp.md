@@ -85,3 +85,19 @@ python scripts/summarize_main.py results/eval_summary.csv
 输出为 CSV。三个种子每种指标各占一行，报告 Best、Last 及其配对差值的均值与样本标准差。脚本过滤另行命名的冒烟与消融，遇到缺失或重复的种子、未使用 10,000 张测试图、跳过 AutoAttack、精度越界或差值不一致时返回错误。
 
 若汇总表旁有原始实验目录，脚本还会核对其 `config.json` 中的训练轮数、方法、种子和关键超参数。单独的 CSV 缺少这些训练设置和评测命令，归档时应同时保留配置与运行记录。
+
+## 消融与归档约定
+
+四个独立变体都用 `adaptive_awp` 和种子 0。下表的默认行同时作为两组消融的对照，只在主实验统计中计入一次。三个主实验名称精确匹配 `adaptive_awp_seed0`、`adaptive_awp_seed1`、`adaptive_awp_seed2`，不能只按 `method` 列对所有记录求平均。
+
+| 实验目录 | 相对默认组的设置 |
+| --- | --- |
+| `adaptive_awp_seed0` | 默认 β = 0.9，首轮介入 |
+| `adaptive_awp_seed0_no_ema` | `--disable-ema` |
+| `adaptive_awp_seed0_beta05` | `--ema-beta 0.5` |
+| `adaptive_awp_seed0_beta099` | `--ema-beta 0.99` |
+| `adaptive_awp_seed0_start100` | `--adaptive-start-epoch 100` |
+
+用 `python plot.py` 从 `results/` 生成报告图表。曲线按原始轮次对各个种子等权平均。两张热力图分别计算同一种子同一轮的梯度与权重范数之比、各轮实际记录的系数，再跨种子取均值。它们各用自己的颜色范围。汇总和差值均保留原始精度至最终显示，表格可能有 0.01 个百分点的舍入差异。
+
+训练环境可运行 `python -m unittest discover -s tests -v`。只检查出图时可运行 `python -S -m unittest discover -s tests -p test_plot.py`，该命令禁用第三方包。
