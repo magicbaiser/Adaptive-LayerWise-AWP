@@ -1,0 +1,17 @@
+{
+  "exp_name": "adaptive_awp_seed0",
+  "method": "adaptive_awp",
+  "seed": 0,
+  "n_examples": 10000,
+  "best_epoch": 152,
+  "best_nat_acc": 83.45,
+  "last_nat_acc": 84.1,
+  "diff_nat_acc": -0.65,
+  "best_pgd20_acc": 54.24,
+  "last_pgd20_acc": 53.66,
+  "diff_pgd20_acc": 0.58,
+  "best_aa_acc": 49.77,
+  "last_aa_acc": 49.32,
+  "diff_aa_acc": 0.45,
+  "eval_time_s": 3255.9
+}

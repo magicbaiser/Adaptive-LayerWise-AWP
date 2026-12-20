@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自适应对抗权重扰动实验图表</title>
+<style>
+:root{--ink:#142d3c;--muted:#526674;--teal:#006c61;--line:#d7e1e4}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.65 Arial,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
+main,header{max-width:1170px;margin:auto;padding:0 26px}
+header{padding-top:42px}
+h1,h2,h3,p{margin:0} h1{font-size:clamp(28px,4vw,44px);line-height:1.35;margin:8px 0 12px}
+header p:first-child{color:var(--teal);font-weight:700;letter-spacing:.07em;font-size:14px}
+header p,figcaption,.note{color:var(--muted)}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 30px;padding:20px 0 26px;margin-top:22px;border-top:1px solid var(--line)}
+a,button{color:var(--teal);font:inherit;text-decoration:none}
+a:hover,button:hover{text-decoration:underline}
+figure,section{margin:0;border-top:1px solid var(--line);padding:30px 0 36px;break-inside:avoid}
+h2{font-size:22px} h3{font-size:18px}
+.heading,.actions{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.heading{margin-bottom:20px;flex-wrap:wrap} .actions,.heading a{font-size:14px;white-space:nowrap}
+button{background:white;border:1px solid #84b7b3;border-radius:5px;padding:4px 11px;cursor:pointer}
+svg{display:block;width:100%;height:auto}.zoom{display:none}
+.scroll{overflow-x:auto}
+figcaption{font-size:15px;margin:12px 0 0}
+#tables{border-top:3px solid var(--teal);padding:24px 0}
+.note{margin-top:7px;font-size:15px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:9px 13px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child,#table-1 :is(td,th),#table-2 :is(td,th){text-align:left}
+thead{background:#ebf3f3}
+tbody tr:hover{background:#f1f7f7}
+footer{border-top:1px solid var(--line);margin:15px 0 40px;padding-top:18px}
+@media(max-width:700px){.zoom{display:inline-block}.expanded svg{min-width:850px}main,header{padding-left:16px;padding-right:16px}nav{grid-template-columns:1fr;font-size:15px}h2{font-size:19px}figure,section{padding-top:22px}}
+@media print{nav,button,.heading a,footer{display:none}header{padding-top:0}svg{min-width:0}.scroll{overflow:visible}table{font-size:9pt}td,th{padding:3px 5px}figure,section{padding:13px 0}}
+</style>
+</head>
+<body>
+<header id="top">
+<p>CIFAR-10　 /　 PreActResNet-18</p>
+<h1>自适应对抗权重扰动</h1>
+<p>共 $total 组实验，$count 张图和 $table_count 张表。主实验比较五种方法，每种方法使用三个种子，每次训练 200 轮。</p>
+<nav aria-label="图表目录">$navigation
+<a href="#tables">实验表格与统计数据 ↓</a></nav>
+</header>
+<main>
+$figures
+<div id="tables">
+<h2>实验表格与统计数据</h2>
+<p class="note">Best 取验证 PGD-20 首次达到最高值的检查点，Last 取第 200 轮。准确率单位为 %，差值单位为百分点。先按同一种子配对，再计算均值与样本标准差。</p>
+<p class="note"><a download href="statistics.csv">下载主实验统计 CSV</a></p>
+</div>
+$tables
+<footer><a href="#top">返回目录 ↑</a></footer>
+</main>
+<script>
+for(const button of document.querySelectorAll('.zoom')){
+  button.onclick=()=>{
+    const expanded=button.closest('figure').classList.toggle('expanded');
+    button.textContent=expanded?'适应屏幕':'放大';
+    button.setAttribute('aria-pressed',String(expanded));
+  };
+}
+for(const button of document.querySelectorAll('button[data-name]')){
+  button.onclick=()=>{
+    const svg=button.closest('figure').querySelector('svg');
+    const source=new XMLSerializer().serializeToString(svg);
+    const url=URL.createObjectURL(new Blob([source],{type:'image/svg+xml;charset=utf-8'}));
+    const image=new Image();
+    image.onload=()=>{
+      const c=document.createElement('canvas');
+      c.width=image.naturalWidth*3; c.height=image.naturalHeight*3;
+      c.getContext('2d').drawImage(image,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(blob=>{
+        const link=document.createElement('a');
+        link.href=URL.createObjectURL(blob);
+        link.download=button.dataset.name+'.png'; link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      });
+    };
+    image.onerror=()=>{ URL.revokeObjectURL(url); button.textContent='请下载 SVG'; };
+    image.src=url;
+  }
+}
+</script>
+</body>
+</html>
