@@ -69,7 +69,7 @@ $$
 | 均匀 AWP | 84.23 ± 0.04 | 53.52 ± 0.13 | 49.40 ± 0.05 | +0.16 ± 0.26 |
 | 自适应 AWP | 84.15 ± 0.06 | 53.64 ± 0.11 | 49.49 ± 0.15 | +0.22 ± 0.21 |
 
-[15 组评测明细](../results/eval_summary.csv)沿用上游提交 `24dba62` 的 12 行基线，追加 3 行自适应结果。三个实验目录 [seed 0](../results/adaptive_awp_seed0/)、[seed 1](../results/adaptive_awp_seed1/)、[seed 2](../results/adaptive_awp_seed2/) 分别提供原始配置、逐轮指标、分层统计以及评测 JSON。数据集和模型权重未提交。
+[19 组评测明细](../results/eval_summary.csv)包括上游提交 `24dba62` 的 12 行基线、3 组自适应主实验和 4 组消融。三个实验目录 [seed 0](../results/adaptive_awp_seed0/)、[seed 1](../results/adaptive_awp_seed1/)、[seed 2](../results/adaptive_awp_seed2/) 分别提供原始配置、逐轮指标、分层统计以及评测 JSON。数据集和模型权重未提交。
 
 训练与评测基于本分支 `0511948` 的自适应算法和原版 `run.sh`、`eval.py`。为与基线协议对齐，评测沿用 AutoAttack 库的默认内部随机种子策略，不能保证重复评测逐位相同。
 
@@ -90,13 +90,15 @@ python scripts/summarize_main.py results/eval_summary.csv
 
 四个独立变体都用 `adaptive_awp` 和种子 0。下表的默认行同时作为两组消融的对照，只在主实验统计中计入一次。三个主实验名称精确匹配 `adaptive_awp_seed0`、`adaptive_awp_seed1`、`adaptive_awp_seed2`，不能只按 `method` 列对所有记录求平均。
 
-| 实验目录 | 相对默认组的设置 |
-| --- | --- |
-| `adaptive_awp_seed0` | 默认 β = 0.9，首轮介入 |
-| `adaptive_awp_seed0_no_ema` | `--disable-ema` |
-| `adaptive_awp_seed0_beta05` | `--ema-beta 0.5` |
-| `adaptive_awp_seed0_beta099` | `--ema-beta 0.99` |
-| `adaptive_awp_seed0_start100` | `--adaptive-start-epoch 100` |
+| 实验目录 | 相对默认组的设置 | Best AA (%) | Last AA (%) | Last AA 相对默认组（百分点） |
+| --- | --- | ---: | ---: | ---: |
+| [`adaptive_awp_seed0`](../results/adaptive_awp_seed0/) | 默认 β = 0.9，首轮介入 | 49.77 | 49.32 | 基准 |
+| [`adaptive_awp_seed0_no_ema`](../results/adaptive_awp_seed0_no_ema/) | `--disable-ema` | 49.59 | 49.64 | +0.32 |
+| [`adaptive_awp_seed0_beta05`](../results/adaptive_awp_seed0_beta05/) | `--ema-beta 0.5` | 49.95 | 49.45 | +0.13 |
+| [`adaptive_awp_seed0_beta099`](../results/adaptive_awp_seed0_beta099/) | `--ema-beta 0.99` | 49.73 | 49.38 | +0.06 |
+| [`adaptive_awp_seed0_start100`](../results/adaptive_awp_seed0_start100/) | `--adaptive-start-epoch 100` | 49.95 | 49.53 | +0.21 |
+
+每组训练 200 轮，Best 与 Last 均在 10,000 张测试图上评测。种子 0 下，关闭 EMA 的末轮 AutoAttack 准确率最高，为 49.64%，比默认组高 0.32 个百分点。这组单种子结果不足以判断关闭 EMA 能否稳定改善鲁棒性。
 
 用 `python plot.py` 从 `results/` 生成报告图表。曲线按原始轮次对各个种子等权平均。两张热力图分别计算同一种子同一轮的梯度与权重范数之比、各轮实际记录的系数，再跨种子取均值。它们各用自己的颜色范围。汇总和差值均保留原始精度至最终显示，表格可能有 0.01 个百分点的舍入差异。
 

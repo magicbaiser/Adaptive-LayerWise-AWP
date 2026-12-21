@@ -10,11 +10,11 @@
 python plot.py
 ```
 
-打开 `figures/index.html` 查看全部图表，页面支持下载 SVG、导出 3,360 像素宽的 PNG 和下载各张表的 CSV。图形按报告顺序编号，`figures/statistics.csv` 给出五种主实验方法的三种子统计。
+打开 `figures/index.html` 查看全部 7 张图和 11 张表，页面支持下载 SVG、导出 3,360 像素宽的 PNG 和下载各张表的 CSV。图形按报告顺序编号，`figures/statistics.csv` 给出五种主实验方法的三种子统计。
 
 - 图 1 至 3 展示验证曲线、四阶段系数、日志范数比和系数热力图。
 - 图 4 至 6 展示 Best 与 Last 的配对差值、五种方法的收敛曲线以及自然准确率与 AutoAttack 的权衡。
-- 当四个消融实验全部归档时，图 7 与消融表展示相对于种子 0 默认组的变化。`python plot.py --main-only` 可单独生成主实验图表。
+- 图 7 与表 11 展示[四组消融](docs/adaptive-awp.md#消融与归档约定)相对种子 0 默认组的变化。`python plot.py --main-only` 可单独生成主实验图表。
 
 `plot.py` 默认读取 [results/eval_summary.csv](results/eval_summary.csv) 和各目录的配置、逐轮指标、分层统计、评测 JSON。`results/smoke_layer_stats.csv` 仅用于报告的两轮核验表。目录或记录不完整时脚本会指出具体问题，不会用调试数据填充缺失值。
 
@@ -63,7 +63,7 @@ GPU=0 METHODS="adaptive_awp" SEEDS="0 1 2" EPOCHS=200 bash run.sh
 
 ## 三种子主实验结果
 
-[五种方法的评测表](results/eval_summary.csv)收录每种方法的 3 个种子，共 15 组。每组训练 200 轮，用验证 PGD-20 选模，然后在 10,000 张测试图上评测 Best 和 Last。自适应 AWP 的末轮标准 AutoAttack 准确率为 49.49 ± 0.15%（均值 ± 样本标准差）。[查看分种子结果与等预算对照](docs/adaptive-awp.md#三种子主实验结果)
+[评测总表](results/eval_summary.csv)包含 15 组主实验和 4 组单种子消融。主实验按五种方法分别统计，每种方法使用 3 个种子，消融结果单独比较。每组训练 200 轮，用验证 PGD-20 选模，然后在 10,000 张测试图上评测 Best 和 Last。自适应 AWP 的末轮标准 AutoAttack 准确率为 49.49 ± 0.15%（均值 ± 样本标准差）。[查看分种子结果与等预算对照](docs/adaptive-awp.md#三种子主实验结果)
 
 ```bash
 python scripts/summarize_main.py results/eval_summary.csv
